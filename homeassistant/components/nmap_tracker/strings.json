@@ -11,9 +11,18 @@
         "data": {
           "exclude": "IP address to exclude from tracking",
           "home_interval": "Minimum number of minutes between scans of active devices (preserve battery)",
+          "host_timeout": "Max wait per device (seconds)",
           "hosts": "IP address or range to scan",
           "mac_exclude": "MAC address to exclude from tracking",
-          "scan_options": "Raw configurable scan options for Nmap"
+          "resolve_hostnames": "Show device names (DNS lookup)",
+          "scan_options": "Extra Nmap options (advanced)",
+          "scan_speed": "Scan speed"
+        },
+        "data_description": {
+          "host_timeout": "How long to wait for one device before treating it as not found. Raise it if slow devices are wrongly shown as away.",
+          "resolve_hostnames": "Name devices like 'printer.local' instead of by IP address. Makes each scan slower.",
+          "scan_options": "Extra Nmap flags added after the settings above. Leave empty unless you know Nmap.",
+          "scan_speed": "Faster scans may miss devices that answer slowly, such as phones in power saving mode."
         },
         "description": "Configure hosts to be scanned by Nmap. IP address and excludes can be addresses (192.168.1.1), networks (192.168.0.0/24) or ranges (192.168.1.0-32)."
       }
@@ -41,12 +50,30 @@
           "consider_home": "Seconds to wait till marking a device tracker as not home after not being seen.",
           "exclude": "[%key:component::nmap_tracker::config::step::user::data::exclude%]",
           "home_interval": "[%key:component::nmap_tracker::config::step::user::data::home_interval%]",
+          "host_timeout": "[%key:component::nmap_tracker::config::step::user::data::host_timeout%]",
           "hosts": "[%key:component::nmap_tracker::config::step::user::data::hosts%]",
           "interval_seconds": "Scan interval",
           "mac_exclude": "[%key:component::nmap_tracker::config::step::user::data::mac_exclude%]",
-          "scan_options": "[%key:component::nmap_tracker::config::step::user::data::scan_options%]"
+          "resolve_hostnames": "[%key:component::nmap_tracker::config::step::user::data::resolve_hostnames%]",
+          "scan_options": "[%key:component::nmap_tracker::config::step::user::data::scan_options%]",
+          "scan_speed": "[%key:component::nmap_tracker::config::step::user::data::scan_speed%]"
+        },
+        "data_description": {
+          "host_timeout": "[%key:component::nmap_tracker::config::step::user::data_description::host_timeout%]",
+          "resolve_hostnames": "[%key:component::nmap_tracker::config::step::user::data_description::resolve_hostnames%]",
+          "scan_options": "[%key:component::nmap_tracker::config::step::user::data_description::scan_options%]",
+          "scan_speed": "[%key:component::nmap_tracker::config::step::user::data_description::scan_speed%]"
         },
         "description": "[%key:component::nmap_tracker::config::step::user::description%]"
+      }
+    }
+  },
+  "selector": {
+    "scan_speed": {
+      "options": {
+        "aggressive": "Fast (default)",
+        "insane": "Fastest (may miss slow devices)",
+        "normal": "Normal (most reliable)"
       }
     }
   },

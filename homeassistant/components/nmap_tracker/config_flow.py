@@ -20,18 +20,29 @@ from homeassistant.config_entries import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import format_mac
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig
+from homeassistant.helpers.selector import (
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+    TextSelector,
+    TextSelectorConfig,
+)
 from homeassistant.helpers.typing import VolDictType
 
 from . import NmapTrackerConfigEntry
 from .const import (
     CONF_HOME_INTERVAL,
+    CONF_HOST_TIMEOUT,
     CONF_HOSTS_EXCLUDE,
     CONF_HOSTS_LIST,
     CONF_MAC_EXCLUDE,
     CONF_OPTIONS,
-    DEFAULT_OPTIONS,
+    CONF_RESOLVE_HOSTNAMES,
+    CONF_SCAN_SPEED,
+    DEFAULT_HOST_TIMEOUT,
+    DEFAULT_SCAN_SPEED,
     DOMAIN,
+    SCAN_SPEEDS,
     TRACKER_SCAN_INTERVAL,
 )
 
@@ -164,8 +175,32 @@ async def _async_build_schema_with_user_input(
             TextSelectorConfig(multiple=True)
         ),
         probatio.Optional(
-            CONF_OPTIONS, default=user_input.get(CONF_OPTIONS, DEFAULT_OPTIONS)
-        ): str,
+            CONF_SCAN_SPEED,
+            description={
+                "suggested_value": user_input.get(CONF_SCAN_SPEED, DEFAULT_SCAN_SPEED)
+            },
+        ): SelectSelector(
+            SelectSelectorConfig(
+                options=list(SCAN_SPEEDS),
+                translation_key=CONF_SCAN_SPEED,
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        ),
+        probatio.Optional(
+            CONF_HOST_TIMEOUT,
+            description={
+                "suggested_value": user_input.get(
+                    CONF_HOST_TIMEOUT, DEFAULT_HOST_TIMEOUT
+                )
+            },
+        ): probatio.All(probatio.Coerce(int), probatio.Range(min=1, max=60)),
+        probatio.Optional(
+            CONF_RESOLVE_HOSTNAMES,
+            description={
+                "suggested_value": user_input.get(CONF_RESOLVE_HOSTNAMES, False)
+            },
+        ): bool,
+        probatio.Optional(CONF_OPTIONS, default=user_input.get(CONF_OPTIONS, "")): str,
     }
     if include_options:
         schema.update(

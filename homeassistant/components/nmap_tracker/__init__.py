@@ -1,6 +1,7 @@
 """The Nmap Tracker integration."""
 
 import asyncio
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import partial
@@ -27,13 +28,18 @@ from homeassistant.util import dt as dt_util
 
 from .const import (
     CONF_HOME_INTERVAL,
+    CONF_HOST_TIMEOUT,
     CONF_HOSTS_EXCLUDE,
     CONF_HOSTS_LIST,
     CONF_MAC_EXCLUDE,
     CONF_OPTIONS,
+    CONF_RESOLVE_HOSTNAMES,
+    CONF_SCAN_SPEED,
+    DEFAULT_HOST_TIMEOUT,
     DOMAIN,
     NMAP_TRACKER_DATA,
     PLATFORMS,
+    SCAN_SPEEDS,
     TRACKER_SCAN_INTERVAL,
 )
 
@@ -44,6 +50,27 @@ type NmapTrackerConfigEntry = ConfigEntry[NmapDeviceScanner]
 # (Target.cc: stopTimeOutClock: 503)\n'
 NMAP_TRANSIENT_FAILURE: Final = "Assertion failed: htn.toclock_running == true"
 MAX_SCAN_ATTEMPTS: Final = 16
+
+
+def build_scan_options(config: Mapping[str, Any]) -> str:
+    """Turn the scan fields into Nmap flags.
+
+    Entries created before the fields existed have no scan speed and keep
+    scanning with their raw flags unchanged.
+    """
+    if CONF_SCAN_SPEED not in config:
+        return config[CONF_OPTIONS]
+    flags = [] if config.get(CONF_RESOLVE_HOSTNAMES) else ["-n"]
+    flags += [
+        "-sn",
+        "-PR",
+        SCAN_SPEEDS[config[CONF_SCAN_SPEED]],
+        "--min-rate 10",
+        f"--host-timeout {config.get(CONF_HOST_TIMEOUT, DEFAULT_HOST_TIMEOUT)}s",
+    ]
+    if extra := config.get(CONF_OPTIONS, "").strip():
+        flags.append(extra)
+    return " ".join(flags)
 
 
 def short_hostname(hostname: str) -> str:
@@ -199,7 +226,7 @@ class NmapDeviceScanner:
         self._hosts = config.get(CONF_HOSTS_LIST, [])
         self._exclude = config.get(CONF_HOSTS_EXCLUDE, [])
         self._mac_exclude = config.get(CONF_MAC_EXCLUDE, [])
-        self._options = config[CONF_OPTIONS]
+        self._options = build_scan_options(config)
         self.home_interval = timedelta(
             minutes=cv.positive_int(config[CONF_HOME_INTERVAL])
         )
