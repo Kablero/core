@@ -133,7 +133,7 @@ def normalize_input(user_input: dict[str, Any]) -> dict[str, str]:
 
     normalized_mac_exclude = _normalize_mac_addresses(user_input[CONF_MAC_EXCLUDE])
     if normalized_mac_exclude is None:
-        errors[CONF_MAC_EXCLUDE] = "invalid_hosts"
+        errors[CONF_MAC_EXCLUDE] = "invalid_mac"
     else:
         user_input[CONF_MAC_EXCLUDE] = normalized_mac_exclude
 
@@ -154,18 +154,15 @@ async def _async_build_schema_with_user_input(
         probatio.Required(CONF_HOSTS_LIST, default=hosts): TextSelector(
             TextSelectorConfig(multiple=True)
         ),
-        probatio.Required(
-            CONF_HOME_INTERVAL, default=user_input.get(CONF_HOME_INTERVAL, 0)
-        ): int,
         probatio.Optional(CONF_HOSTS_EXCLUDE, default=ip_exclude): TextSelector(
             TextSelectorConfig(multiple=True)
         ),
         probatio.Optional(CONF_MAC_EXCLUDE, default=mac_exclude): TextSelector(
             TextSelectorConfig(multiple=True)
         ),
-        probatio.Optional(
-            CONF_OPTIONS, default=user_input.get(CONF_OPTIONS, DEFAULT_OPTIONS)
-        ): str,
+        probatio.Required(
+            CONF_HOME_INTERVAL, default=user_input.get(CONF_HOME_INTERVAL, 0)
+        ): int,
     }
     if include_options:
         schema.update(
@@ -187,6 +184,11 @@ async def _async_build_schema_with_user_input(
                 ),
             }
         )
+    schema[
+        probatio.Optional(
+            CONF_OPTIONS, default=user_input.get(CONF_OPTIONS, DEFAULT_OPTIONS)
+        )
+    ] = str
     return probatio.Schema(schema)
 
 
