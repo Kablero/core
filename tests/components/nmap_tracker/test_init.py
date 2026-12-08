@@ -1,6 +1,9 @@
 """Tests for the nmap_tracker component."""
 
+import asyncio
 import logging
+import threading
+from typing import Any
 from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
@@ -270,3 +273,90 @@ async def test_failed_scan_keeps_previous_result(
 
     assert hass.states.get(sensor_id).state == "2026-11-16T12:01:00+00:00"
     assert hass.states.get(device_id).state == STATE_HOME
+
+
+async def test_scan_now_presses_wait_for_running_scan(
+    hass: HomeAssistant, entity_registry: er.EntityRegistry
+) -> None:
+    """Test Scan now pressed during a scheduled scan never runs nmap twice at once.
+
+    QS2 / NFR2: presses wait behind the scanner lock instead of starting
+    a second nmap process for the same entry.
+    """
+    counter_lock = threading.Lock()
+    scheduled_scan_started = threading.Event()
+    release_scheduled_scan = threading.Event()
+    running = 0
+    max_running = 0
+    calls = 0
+
+    def slow_scan(**kwargs: Any) -> dict[str, Any]:
+        """Fake nmap scan that records how many scans overlap."""
+        nonlocal running, max_running, calls
+        with counter_lock:
+            running += 1
+            calls += 1
+            call_number = calls
+            max_running = max(max_running, running)
+        if call_number == 1:
+            # Hold the scheduled scan until the presses have been made
+            scheduled_scan_started.set()
+            release_scheduled_scan.wait(timeout=5)
+        else:
+            release_scheduled_scan.wait(timeout=0.05)
+        with counter_lock:
+            running -= 1
+        return {"scan": {}}
+
+    mock_entry = MockConfigEntry(
+        domain=DOMAIN,
+        version=1,
+        minor_version=2,
+        options={
+            CONF_HOSTS_LIST: ["192.168.1.0/24"],
+            CONF_HOSTS_EXCLUDE: [],
+            CONF_MAC_EXCLUDE: [],
+            CONF_HOME_INTERVAL: 0,
+            CONF_OPTIONS: DEFAULT_OPTIONS,
+        },
+    )
+    mock_entry.add_to_hass(hass)
+    hass.set_state(CoreState.not_running)
+
+    with patch("homeassistant.components.nmap_tracker.PortScanner") as mock_cls:
+        mock_cls.return_value.scan.side_effect = slow_scan
+        assert await hass.config_entries.async_setup(mock_entry.entry_id)
+        await hass.async_block_till_done()
+        sensor_id = entity_registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{mock_entry.entry_id}_last_scan"
+        )
+        button_id = entity_registry.async_get_entity_id(
+            "button", DOMAIN, f"{mock_entry.entry_id}_scan"
+        )
+
+        # Start the scheduled scan and wait until nmap is running
+        hass.bus.async_fire("homeassistant_started")
+        assert await hass.async_add_executor_job(scheduled_scan_started.wait, 5)
+
+        # Press Scan now three times quickly while that scan is running
+        presses = [
+            hass.async_create_task(
+                hass.services.async_call(
+                    "button", "press", {"entity_id": button_id}, blocking=True
+                )
+            )
+            for _ in range(3)
+        ]
+        await asyncio.sleep(0.2)
+
+        # The presses are waiting: still only the scheduled scan has run
+        assert calls == 1
+        assert hass.states.get(sensor_id).state == "unknown"
+
+        release_scheduled_scan.set()
+        await asyncio.gather(*presses)  # no error reaches the user
+        await hass.async_block_till_done()
+
+    assert max_running == 1
+    assert calls == 4  # scheduled scan + one scan per press, one after another
+    assert hass.states.get(sensor_id).state != "unknown"
