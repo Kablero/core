@@ -24,4 +24,13 @@ CONF_HOSTS_EXCLUDE: Final = "hosts_exclude"
 CONF_MAC_EXCLUDE: Final = "mac_exclude"
 DEFAULT_OPTIONS: Final = "-n -sn -PR -T4 --min-rate 10 --host-timeout 5s"
 
+
+# User friendly scan fields that replace the raw flags above
+CONF_SCAN_SPEED: Final = "scan_speed"
+CONF_HOST_TIMEOUT: Final = "host_timeout"
+CONF_RESOLVE_HOSTNAMES: Final = "resolve_hostnames"
+SCAN_SPEEDS: Final = {"normal": "-T3", "aggressive": "-T4", "insane": "-T5"}
+DEFAULT_SCAN_SPEED: Final = "aggressive"
+DEFAULT_HOST_TIMEOUT: Final = 5
+
 TRACKER_SCAN_INTERVAL: Final = 120
