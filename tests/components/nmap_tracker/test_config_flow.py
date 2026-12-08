@@ -221,7 +221,7 @@ async def test_form_invalid_mac_excludes(
     await hass.async_block_till_done()
 
     assert result2["type"] is FlowResultType.FORM
-    assert result2["errors"] == {CONF_MAC_EXCLUDE: "invalid_hosts"}
+    assert result2["errors"] == {CONF_MAC_EXCLUDE: "invalid_mac"}
 
 
 async def test_options_flow(hass: HomeAssistant) -> None:
