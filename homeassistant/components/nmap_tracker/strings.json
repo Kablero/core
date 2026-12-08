@@ -14,27 +14,22 @@
           "home_interval": "Minimum number of minutes between scans of active devices (preserve battery)",
           "host_timeout": "Max wait per device (seconds)",
           "hosts": "IP address or range to scan",
+          "hosts_exclude": "Addresses to skip",
+          "hosts_list": "Networks to scan",
           "mac_exclude": "MAC address to exclude from tracking",
           "resolve_hostnames": "Show device names (DNS lookup)",
           "scan_options": "Extra Nmap options (advanced)",
           "scan_speed": "Scan speed"
         },
         "data_description": {
+          "home_interval": "Saves phone battery. 0 = every scan.",
           "host_timeout": "How long to wait for one device before treating it as not found. Raise it if slow devices are wrongly shown as away.",
+          "hosts_exclude": "Never scanned.",
+          "hosts_list": "E.g. 192.168.1.0/24, 192.168.1.10 or 192.168.1.10-50.",
+          "mac_exclude": "Scanned but never tracked.",
           "resolve_hostnames": "Name devices like 'printer.local' instead of by IP address. Makes each scan slower.",
           "scan_options": "Extra Nmap flags added after the settings above. Leave empty unless you know Nmap.",
           "scan_speed": "Faster scans may miss devices that answer slowly, such as phones in power saving mode."
-          "home_interval": "Recheck home devices every (minutes)",
-          "hosts_exclude": "Addresses to skip",
-          "hosts_list": "Networks to scan",
-          "mac_exclude": "MAC addresses to ignore",
-          "scan_options": "Raw configurable scan options for Nmap"
-        },
-        "data_description": {
-          "home_interval": "Saves phone battery. 0 = every scan.",
-          "hosts_exclude": "Never scanned.",
-          "hosts_list": "E.g. 192.168.1.0/24, 192.168.1.10 or 192.168.1.10-50.",
-          "mac_exclude": "Scanned but never tracked."
         },
         "description": "Choose what Nmap Tracker scans."
       }
@@ -64,7 +59,6 @@
           "home_interval": "[%key:component::nmap_tracker::config::step::user::data::home_interval%]",
           "host_timeout": "[%key:component::nmap_tracker::config::step::user::data::host_timeout%]",
           "hosts": "[%key:component::nmap_tracker::config::step::user::data::hosts%]",
-          "interval_seconds": "Scan interval",
           "hosts_exclude": "[%key:component::nmap_tracker::config::step::user::data::hosts_exclude%]",
           "hosts_list": "[%key:component::nmap_tracker::config::step::user::data::hosts_list%]",
           "interval_seconds": "Scan interval (seconds)",
@@ -74,18 +68,16 @@
           "scan_speed": "[%key:component::nmap_tracker::config::step::user::data::scan_speed%]"
         },
         "data_description": {
-          "host_timeout": "[%key:component::nmap_tracker::config::step::user::data_description::host_timeout%]",
-          "resolve_hostnames": "[%key:component::nmap_tracker::config::step::user::data_description::resolve_hostnames%]",
-          "scan_options": "[%key:component::nmap_tracker::config::step::user::data_description::scan_options%]",
-          "scan_speed": "[%key:component::nmap_tracker::config::step::user::data_description::scan_speed%]"
-        },
-        "data_description": {
           "consider_home": "Too short can cause false away changes.",
           "home_interval": "[%key:component::nmap_tracker::config::step::user::data_description::home_interval%]",
+          "host_timeout": "[%key:component::nmap_tracker::config::step::user::data_description::host_timeout%]",
           "hosts_exclude": "[%key:component::nmap_tracker::config::step::user::data_description::hosts_exclude%]",
           "hosts_list": "[%key:component::nmap_tracker::config::step::user::data_description::hosts_list%]",
           "interval_seconds": "10–3600. Shorter reacts faster but adds traffic.",
-          "mac_exclude": "[%key:component::nmap_tracker::config::step::user::data_description::mac_exclude%]"
+          "mac_exclude": "[%key:component::nmap_tracker::config::step::user::data_description::mac_exclude%]",
+          "resolve_hostnames": "[%key:component::nmap_tracker::config::step::user::data_description::resolve_hostnames%]",
+          "scan_options": "[%key:component::nmap_tracker::config::step::user::data_description::scan_options%]",
+          "scan_speed": "[%key:component::nmap_tracker::config::step::user::data_description::scan_speed%]"
         },
         "description": "[%key:component::nmap_tracker::config::step::user::description%]"
       }
